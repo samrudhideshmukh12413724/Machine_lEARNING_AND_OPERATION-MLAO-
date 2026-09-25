@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - assignment-7
   pull_request:
     branches:
       - main
