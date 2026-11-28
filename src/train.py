@@ -12,7 +12,8 @@ import os
 # STEP 2 : Load Dataset
 # ===============================
 
-dataset_path = r"C:\newwww folder\ASSIGNEMENT2\data\Titanic-Dataset.csv"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+dataset_path = os.path.join(BASE_DIR, "data", "Titanic-Dataset.csv")
 
 df = pd.read_csv(dataset_path)
 
@@ -107,35 +108,42 @@ print(df.dtypes)
 print("\nTarget Variable Distribution")
 print(df["Survived"].value_counts())
 
+os.makedirs(os.path.join(BASE_DIR, "artifacts"), exist_ok=True)
+
 # Distribution of target
 plt.figure(figsize=(5,4))
 sns.countplot(data=df, x="Survived")
 plt.title("Survival Distribution")
-plt.show()
+plt.savefig(os.path.join(BASE_DIR, "artifacts", "eda_survival_distribution.png"))
+plt.close()
 
 # Gender vs Survival
 plt.figure(figsize=(5,4))
 sns.countplot(data=df, x="Sex", hue="Survived")
 plt.title("Sex vs Survival")
-plt.show()
+plt.savefig(os.path.join(BASE_DIR, "artifacts", "eda_sex_vs_survival.png"))
+plt.close()
 
 # Passenger Class vs Survival
 plt.figure(figsize=(5,4))
 sns.countplot(data=df, x="Pclass", hue="Survived")
 plt.title("Passenger Class vs Survival")
-plt.show()
+plt.savefig(os.path.join(BASE_DIR, "artifacts", "eda_pclass_vs_survival.png"))
+plt.close()
 
 # Age Distribution
 plt.figure(figsize=(6,4))
 sns.histplot(df["Age"], bins=30, kde=True)
 plt.title("Age Distribution")
-plt.show()
+plt.savefig(os.path.join(BASE_DIR, "artifacts", "eda_age_distribution.png"))
+plt.close()
 
 # Correlation Heatmap
 plt.figure(figsize=(10,6))
 sns.heatmap(df.corr(numeric_only=True), annot=True, cmap="coolwarm")
 plt.title("Correlation Matrix")
-plt.show()
+plt.savefig(os.path.join(BASE_DIR, "artifacts", "eda_correlation_matrix.png"))
+plt.close()
 # ===============================
 # STEP 7 : Feature Engineering
 # ===============================
@@ -155,7 +163,7 @@ print(df.columns)
 # STEP 8 : Save Processed Dataset
 # ===============================
 
-processed_path = r"C:\newwww folder\ASSIGNEMENT2\data\Titanic-Cleaned.csv"
+processed_path = os.path.join(BASE_DIR, "data", "Titanic-Cleaned.csv")
 
 df.to_csv(processed_path, index=False)
 
@@ -211,8 +219,9 @@ X_test[scale_columns] = scaler.transform(X_test[scale_columns])
 print("Feature Scaling Completed Successfully!")
 
 # Save scaler for future use
-os.makedirs("models", exist_ok=True)
-joblib.dump(scaler, os.path.join("models", "scaler.pkl"))
+models_dir = os.path.join(BASE_DIR, "models")
+os.makedirs(models_dir, exist_ok=True)
+joblib.dump(scaler, os.path.join(models_dir, "scaler.pkl"))
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -319,10 +328,12 @@ from sklearn.metrics import (
 )
 
 # Create folders
-os.makedirs("models", exist_ok=True)
-os.makedirs("artifacts", exist_ok=True)
+models_dir = os.path.join(BASE_DIR, "models")
+artifacts_dir = os.path.join(BASE_DIR, "artifacts")
+os.makedirs(models_dir, exist_ok=True)
+os.makedirs(artifacts_dir, exist_ok=True)
 
-# Set MLflow experiment
+# Set MLflow experiment (uses MLFLOW_TRACKING_URI env var if set)
 mlflow.set_experiment("Titanic_Survival_Prediction")
 
 
@@ -381,7 +392,7 @@ def track_experiment(model_name, model, X_train, y_train, X_test, y_test):
 
         cm = confusion_matrix(y_test, predictions)
 
-        cm_path = f"artifacts/{model_name}_confusion_matrix.png"
+        cm_path = os.path.join(artifacts_dir, f"{model_name}_confusion_matrix.png")
 
         plt.figure(figsize=(6, 5))
 
@@ -408,7 +419,7 @@ def track_experiment(model_name, model, X_train, y_train, X_test, y_test):
             predictions
         )
 
-        report_path = f"artifacts/{model_name}_classification_report.txt"
+        report_path = os.path.join(artifacts_dir, f"{model_name}_classification_report.txt")
 
         with open(report_path, "w") as f:
             f.write(report)
@@ -417,7 +428,7 @@ def track_experiment(model_name, model, X_train, y_train, X_test, y_test):
 
         # ---------------- Save Model ----------------
 
-        model_path = f"models/{model_name}.pkl"
+        model_path = os.path.join(models_dir, f"{model_name}.pkl")
 
         joblib.dump(model, model_path)
 

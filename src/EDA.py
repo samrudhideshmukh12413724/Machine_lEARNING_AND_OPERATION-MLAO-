@@ -3,6 +3,7 @@
 # ==========================================
 
 # Import Libraries
+import os
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -11,8 +12,9 @@ import seaborn as sns
 # Improve plot style
 sns.set(style="whitegrid")
 
-# Load Dataset
-df = pd.read_csv("C:\\newwww folder\\ASSIGNEMENT2\\data\\Titanic-Cleaned.csv")
+# Load Dataset relative to project root
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+df = pd.read_csv(os.path.join(BASE_DIR, "data", "Titanic-Cleaned.csv"))
 
 # ===============================
 # BASIC INFORMATION
