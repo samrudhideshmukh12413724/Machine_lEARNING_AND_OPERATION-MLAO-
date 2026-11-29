@@ -3,14 +3,14 @@ from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 
 def set_cell_background(cell, fill_hex):
     tcPr = cell._tc.get_or_add_tcPr()
     tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
 
-def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
+def set_cell_margins(cell, top=80, bottom=80, left=120, right=120):
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = parse_xml(f'''
         <w:tcMar {nsdecls("w")}>
@@ -22,18 +22,17 @@ def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
     ''')
     tcPr.append(tcMar)
 
-def create_report():
+def update_report():
     doc = Document()
 
-    # Page setup - 1 inch margins
-    sections = doc.sections
-    for section in sections:
+    # 1-inch margins
+    for section in doc.sections:
         section.top_margin = Inches(1)
         section.bottom_margin = Inches(1)
         section.left_margin = Inches(1)
         section.right_margin = Inches(1)
 
-    # Styles
+    # Base typography
     normal_style = doc.styles['Normal']
     normal_style.font.name = 'Calibri'
     normal_style.font.size = Pt(11)
@@ -43,30 +42,30 @@ def create_report():
     GRAY = RGBColor(0x55, 0x55, 0x55)
     DARK_BLUE = RGBColor(0x0F, 0x4C, 0x81)
 
-    # Title Section
+    # Document Header / Title
     title_p = doc.add_paragraph()
     title_p.paragraph_format.space_before = Pt(0)
     title_p.paragraph_format.space_after = Pt(2)
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run_num = title_p.add_run("ASSIGNMENT NO. 08\n")
-    run_num.font.size = Pt(13)
-    run_num.font.bold = True
-    run_num.font.color.rgb = DARK_BLUE
+    r_num = title_p.add_run("ASSIGNMENT NO. 08\n")
+    r_num.font.size = Pt(12)
+    r_num.font.bold = True
+    r_num.font.color.rgb = DARK_BLUE
 
-    run_title = title_p.add_run("Machine Learning Model Monitoring Using Prometheus and Grafana")
-    run_title.font.size = Pt(18)
-    run_title.font.bold = True
-    run_title.font.color.rgb = NAVY
+    r_title = title_p.add_run("Machine Learning Model Monitoring Using Prometheus and Grafana")
+    r_title.font.size = Pt(17)
+    r_title.font.bold = True
+    r_title.font.color.rgb = NAVY
 
     sub_p = doc.add_paragraph()
     sub_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    sub_p.paragraph_format.space_after = Pt(16)
-    sub_run = sub_p.add_run("Course: Machine Learning Operations (MLOps) | Practical Laboratory Report")
-    sub_run.font.size = Pt(10.5)
-    sub_run.font.italic = True
-    sub_run.font.color.rgb = GRAY
+    sub_p.paragraph_format.space_after = Pt(14)
+    r_sub = sub_p.add_run("Course: Machine Learning Operations (MLOps) | Laboratory Practical Report")
+    r_sub.font.size = Pt(10.5)
+    r_sub.font.italic = True
+    r_sub.font.color.rgb = GRAY
 
-    # Student Details Box (Table)
+    # Student Details Box
     details_table = doc.add_table(rows=4, cols=2)
     details_table.alignment = WD_TABLE_ALIGNMENT.CENTER
     details_table.autofit = False
@@ -87,7 +86,7 @@ def create_report():
         set_cell_background(c1, "FAFAFA")
         set_cell_margins(c0, top=70, bottom=70, left=120, right=100)
         set_cell_margins(c1, top=70, bottom=70, left=120, right=100)
-        
+
         p0 = c0.paragraphs[0]
         p0.paragraph_format.space_after = Pt(0)
         r0 = p0.add_run(label)
@@ -100,26 +99,26 @@ def create_report():
         r1 = p1.add_run(val)
         r1.font.size = Pt(10)
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(8)
+    doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-    def add_heading_1(text):
+    def add_h1(text):
         h = doc.add_paragraph()
         h.paragraph_format.space_before = Pt(14)
-        h.paragraph_format.space_after = Pt(4)
+        h.paragraph_format.space_after = Pt(3)
         h.paragraph_format.keep_with_next = True
         r = h.add_run(text)
-        r.font.size = Pt(13)
+        r.font.size = Pt(12.5)
         r.font.bold = True
         r.font.color.rgb = NAVY
         return h
 
-    def add_heading_2(text):
+    def add_h2(text):
         h = doc.add_paragraph()
-        h.paragraph_format.space_before = Pt(10)
+        h.paragraph_format.space_before = Pt(9)
         h.paragraph_format.space_after = Pt(2)
         h.paragraph_format.keep_with_next = True
         r = h.add_run(text)
-        r.font.size = Pt(11.5)
+        r.font.size = Pt(11)
         r.font.bold = True
         r.font.color.rgb = DARK_BLUE
         return h
@@ -132,26 +131,26 @@ def create_report():
         p.paragraph_format.space_after = Pt(3)
 
     # 1. Aim
-    add_heading_1("1. Aim")
+    add_h1("1. Aim")
     p = doc.add_paragraph(
         "To build a real-time monitoring system for a deployed Scikit-learn Machine Learning model using "
         "FastAPI, Prometheus, and Grafana in Docker, tracking request count, inference latency, error rates, "
         "and service availability."
     )
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_after = Pt(4)
 
     # 2. Problem Statement
-    add_heading_1("2. Problem Statement")
+    add_h1("2. Problem Statement")
     p = doc.add_paragraph(
         "When an ML model is put into production, we cannot just assume it is running smoothly. We need to continuously "
         "track whether the API is alive, how fast it returns predictions, if invalid inputs cause errors, and whether "
         "traffic spikes slow it down. In this assignment, we train an Iris classification model, deploy it via a FastAPI REST API, "
         "instrument it with Prometheus metrics, and visualize live performance on an interactive Grafana dashboard."
     )
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_after = Pt(4)
 
     # 3. Objectives
-    add_heading_1("3. Objectives")
+    add_h1("3. Objectives")
     objs = [
         ("Deploy ML Service", "Train a classifier on the Iris dataset and expose predictions via a FastAPI endpoint (/predict)."),
         ("Instrument Metrics", "Add real-time Prometheus counters and histograms to capture request volume, errors, and latency."),
@@ -164,7 +163,7 @@ def create_report():
         add_bullet(p, b_pre, b_text)
 
     # 4. Tools & Environment
-    add_heading_1("4. Tools, Technologies and Environment")
+    add_h1("4. Tools, Technologies and Environment")
     env_table = doc.add_table(rows=8, cols=3)
     env_table.alignment = WD_TABLE_ALIGNMENT.CENTER
     env_headers = ["Component", "Technology / Tool", "Role in This Project"]
@@ -176,7 +175,7 @@ def create_report():
         r.font.bold = True
         r.font.size = Pt(9.5)
         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-        set_cell_margins(cell, top=80, bottom=80, left=100, right=100)
+        set_cell_margins(cell, top=70, bottom=70, left=100, right=100)
 
     env_rows = [
         ("Operating System", "Windows 11 (64-bit)", "Host development environment with VS Code & PowerShell"),
@@ -193,7 +192,7 @@ def create_report():
         bg = "F9FBFD" if i % 2 == 0 else "FFFFFF"
         for j, text in enumerate(row):
             set_cell_background(r_cells[j], bg)
-            set_cell_margins(r_cells[j], top=60, bottom=60, left=100, right=100)
+            set_cell_margins(r_cells[j], top=55, bottom=55, left=100, right=100)
             p = r_cells[j].paragraphs[0]
             p.paragraph_format.space_after = Pt(0)
             r = p.add_run(text)
@@ -202,19 +201,19 @@ def create_report():
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
     # 5. System Architecture
-    add_heading_1("5. System Architecture")
+    add_h1("5. System Architecture")
     p = doc.add_paragraph(
         "The project runs 3 containerized services using Docker Compose. Host ports are isolated to avoid "
         "conflicts with existing local projects:"
     )
-    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_after = Pt(3)
 
     arch_box = doc.add_table(rows=1, cols=1)
     arch_box.alignment = WD_TABLE_ALIGNMENT.CENTER
     c = arch_box.rows[0].cells[0]
     c.width = Inches(6.5)
     set_cell_background(c, "F5F8FA")
-    set_cell_margins(c, top=100, bottom=100, left=140, right=140)
+    set_cell_margins(c, top=80, bottom=80, left=120, right=120)
     p = c.paragraphs[0]
     p.paragraph_format.space_after = Pt(0)
     p.paragraph_format.line_spacing = 1.15
@@ -229,10 +228,10 @@ def create_report():
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
     # 6. Step-by-Step Procedure
-    add_heading_1("6. Step-by-Step Procedure & Implementation")
-    
+    add_h1("6. Step-by-Step Procedure & Implementation")
+
     steps = [
-        ("Step 1: Train Model & Save Artifact", 
+        ("Step 1: Train Model & Save Artifact",
          "We trained a RandomForestClassifier (100 trees, random_state=42) on the Iris dataset. "
          "Stratified split was 80% train (120 samples) and 20% test (30 samples). "
          "The model achieved 90% accuracy and was saved to artifacts/iris_model.pkl.",
@@ -268,25 +267,25 @@ def create_report():
     ]
 
     for title, desc, cmd in steps:
-        add_heading_2(title)
+        add_h2(title)
         p = doc.add_paragraph(desc)
         p.paragraph_format.space_after = Pt(2)
-        
+
         cmd_p = doc.add_paragraph()
-        cmd_p.paragraph_format.space_after = Pt(6)
+        cmd_p.paragraph_format.space_after = Pt(5)
         r_cmd = cmd_p.add_run(f"Command / URL:  {cmd}")
         r_cmd.font.bold = True
         r_cmd.font.size = Pt(9.5)
         r_cmd.font.color.rgb = DARK_BLUE
 
-    # 7. Results and Screenshots
-    add_heading_1("7. Results and Screenshots")
+    # 7. Results and Verified Screenshots
+    add_h1("7. Results and Screenshots")
     p = doc.add_paragraph(
         "Below are the verified screenshots captured directly from our running environment:"
     )
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_after = Pt(4)
 
-    def add_screenshot_box(fig_num, caption, img_path=None):
+    def insert_image(fig_num, caption, paths):
         p_cap = doc.add_paragraph()
         p_cap.paragraph_format.space_before = Pt(8)
         p_cap.paragraph_format.space_after = Pt(3)
@@ -296,44 +295,45 @@ def create_report():
         r.font.size = Pt(10.5)
         r.font.color.rgb = DARK_BLUE
 
-        if img_path and os.path.exists(img_path):
-            try:
-                doc.add_picture(img_path, width=Inches(6.2))
-                last_p = doc.paragraphs[-1]
-                last_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                last_p.paragraph_format.space_after = Pt(8)
-                return
-            except Exception as e:
-                pass
+        inserted = False
+        for p in paths:
+            if p and os.path.exists(p):
+                try:
+                    doc.add_picture(p, width=Inches(6.2))
+                    last_p = doc.paragraphs[-1]
+                    last_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    last_p.paragraph_format.space_after = Pt(8)
+                    inserted = True
+                    break
+                except Exception:
+                    continue
 
-        # Placeholder box if image not available
-        box = doc.add_table(rows=1, cols=1)
-        box.alignment = WD_TABLE_ALIGNMENT.CENTER
-        cell = box.rows[0].cells[0]
-        cell.width = Inches(6.2)
-        set_cell_background(cell, "F7F9FB")
-        set_cell_margins(cell, top=140, bottom=140, left=140, right=140)
-        p = cell.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_after = Pt(0)
-        r = p.add_run(f"[ Screenshot Placeholder: {caption} ]\nPaste your screenshot here from your browser / terminal.")
-        r.font.italic = True
-        r.font.size = Pt(9.5)
-        r.font.color.rgb = GRAY
-        doc.add_paragraph().paragraph_format.space_after = Pt(6)
+        if not inserted:
+            box = doc.add_table(rows=1, cols=1)
+            box.alignment = WD_TABLE_ALIGNMENT.CENTER
+            cell = box.rows[0].cells[0]
+            cell.width = Inches(6.2)
+            set_cell_background(cell, "F7F9FB")
+            set_cell_margins(cell, top=100, bottom=100, left=100, right=100)
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            r = p.add_run(f"[ Screenshot: {caption} ]")
+            r.font.italic = True
+            r.font.size = Pt(9.5)
+            r.font.color.rgb = GRAY
+            doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-    # Adding actual screenshots from screenshots/ folder
-    add_screenshot_box("1", "Model Training Terminal Output & Accuracy (0.90)", "screenshots/image.png")
-    add_screenshot_box("2", "FastAPI Swagger Documentation (/docs) and /predict Endpoint", "screenshots/image - Copy.png")
-    add_screenshot_box("3", "Prometheus Scrape Target Reporting UP (ml_api:8000)", "screenshots/Screenshot 2026-11-04 182002.png")
-    add_screenshot_box("4", "Grafana Prometheus Data Source Successfully Connected", "screenshots/Screenshot 2026-11-04 182404.png")
-    add_screenshot_box("5", "Docker Containers Running on Non-Conflicting Ports (docker ps)", None)
-    add_screenshot_box("6", "FastAPI Prometheus Raw Metrics Endpoint (/metrics)", None)
-    add_screenshot_box("7", "Complete 6-Panel Grafana Monitoring Dashboard", None)
-    add_screenshot_box("8", "Simulated Traffic & HTTP 422 Error Validation in Terminal", None)
+    # Embedding verified screenshots in exact order:
+    insert_image("1", "Model Training Terminal Output & Accuracy (0.90)", ["screenshots/image copy.png", "screenshots/image.png"])
+    insert_image("2", "Docker Containers Running on Non-Conflicting Ports (docker ps)", ["screenshots/image copy 2.png"])
+    insert_image("3", "FastAPI Swagger Documentation (/docs) and Successful /predict Invocations", ["screenshots/image copy 3.png", "screenshots/image - Copy.png"])
+    insert_image("4", "Prometheus Scrape Target Reporting UP (ml_api:8000)", ["screenshots/image copy 4.png", "screenshots/Screenshot 2026-11-04 182002.png"])
+    insert_image("5", "Grafana Prometheus Data Source Successfully Connected", ["screenshots/Screenshot 2026-11-04 182404.png"])
+    insert_image("6", "Error Handling & Schema Fault Injection (HTTP 422 Unprocessable Entity)", ["screenshots/Screenshot 2026-11-29 150704.png"])
+    insert_image("7", "Complete 6-Panel Real-Time Grafana Monitoring Dashboard", ["screenshots/image copy 5.png"])
 
     # 8. Answers to Review Questions
-    add_heading_1("8. Answers to Review Questions")
+    add_h1("8. Answers to Review Questions")
 
     qas = [
         ("Q1: Why is monitoring necessary for a deployed ML model?",
@@ -387,7 +387,7 @@ def create_report():
         p.paragraph_format.space_after = Pt(4)
 
     # 9. Observations & Analysis
-    add_heading_1("9. Observations & Analysis")
+    add_h1("9. Observations & Analysis")
     obs = [
         ("Port Conflict Avoidance", "By using ports 8001, 9091, and 3001, Assignment 8 ran without any conflicts with our existing RAGOps services on 8000, 9090, and 3000."),
         ("Fast Inference Time", "The Random Forest model on 4 continuous features executed in under 10ms on average, showing that lightweight models have virtually zero latency overhead."),
@@ -399,7 +399,7 @@ def create_report():
         add_bullet(p, b_pre, b_text)
 
     # 10. Conclusion
-    add_heading_1("10. Conclusion")
+    add_h1("10. Conclusion")
     p = doc.add_paragraph(
         "In this assignment, we successfully built and tested an end-to-end monitoring system for a deployed Machine Learning model. "
         "We learned how to expose custom metrics using the Prometheus Python client, pull them into Prometheus on a 5-second interval, "
@@ -409,7 +409,7 @@ def create_report():
     p.paragraph_format.space_after = Pt(8)
 
     # 11. References
-    add_heading_1("11. References")
+    add_h1("11. References")
     refs = [
         "Prometheus Documentation: https://prometheus.io/docs/introduction/overview/",
         "Grafana Official Documentation: https://grafana.com/docs/grafana/latest/",
@@ -425,7 +425,7 @@ def create_report():
 
     output_path = "reports/Assignment_8_Report.docx"
     doc.save(output_path)
-    print(f"Report saved successfully as {output_path}")
+    print(f"Report updated successfully as {output_path}")
 
 if __name__ == "__main__":
-    create_report()
+    update_report()
