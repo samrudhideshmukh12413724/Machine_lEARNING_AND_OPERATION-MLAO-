@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - assignment-7
   pull_request:
     branches:
       - main
+      - assignment-7
 
 jobs:
   test:
@@ -35,7 +37,7 @@ jobs:
     name: Deploy Application
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/assignment-7'
 
     steps:
       - name: Checkout Repository
