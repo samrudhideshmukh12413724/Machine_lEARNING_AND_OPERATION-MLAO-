@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+~$*.docx
+1NPDPRO5.*
+Assignment_3_Feature_Engineering_Pipeline_Report.docx
+Assignment_3_Report.docx
+.vscode/
+.DS_Store
+Thumbs.db
